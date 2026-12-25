@@ -1,0 +1,548 @@
+{
+  "artifact": {
+    "title_ko": "다중 홉 질문응답에서 중간 답변 수정 과정의 단계별 분석",
+    "title_en": "A Stage-wise Analysis of Intermediate Answer Revision in Multi-Hop Question Answering",
+    "scope": "KSC 2026 제출 원고에 보고된 비식별 집계 결과",
+    "canonical_source": true,
+    "raw_examples_included": false
+  },
+  "experiment": {
+    "dataset": "2WikiMultiHopQA",
+    "split": "official_dev",
+    "official_dev_questions": 12576,
+    "excluded_questions": {
+      "previously_reviewed": 400,
+      "technical_checks": 10
+    },
+    "policy_evaluation_questions": 12166,
+    "generation_seed": 2026,
+    "temperature": 0,
+    "baseline_intermediate_states": 32591,
+    "paired_forced_action_states": 20962,
+    "replacement_eligible_states": 1345,
+    "calendar_relation_states": 4530,
+    "calendar_evaluable_states": 4349,
+    "calendar_evaluable_questions": 2480,
+    "calendar_excluded_states": 181,
+    "calendar_original_incorrect_states": 1338,
+    "calendar_original_correct_states": 3011
+  },
+  "retrieval": {
+    "first_stage": "BM25",
+    "first_stage_top_k": 100,
+    "reranker": "cross-encoder",
+    "fusion": "equal-weight reciprocal rank fusion",
+    "max_documents_for_answering": 5
+  },
+  "models": {
+    "answer_generator": {
+      "base_model": "Llama 3 8B",
+      "adapter": "LoRA",
+      "lora_rank": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "training_summary": "trained from DeepRAG teacher-model QA traces and further trained with distractor-document examples",
+      "use": [
+        "intermediate answers",
+        "final answers",
+        "default repair candidates"
+      ]
+    },
+    "repair_generator": {
+      "base_model": "Llama 3 8B",
+      "adapter": "LoRA",
+      "lora_rank": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.05,
+      "training_base_states": 2125,
+      "training_examples": 8500,
+      "condition_ratio": {
+        "repair": 2,
+        "preserve": 1,
+        "target_evidence_removed": 1
+      }
+    },
+    "answer_gate": {
+      "encoder": "DistilBERT",
+      "heads": [
+        "KEEP_or_REPAIR",
+        "SAME_DOCS_or_RERETRIEVE"
+      ],
+      "repair_probability_threshold": 0.2,
+      "action_label_improvement_rule": "final QA F1 improvement of at least 5 points or EM improvement",
+      "training_label_counts": {
+        "keep": 800,
+        "repair": 400
+      },
+      "validation_label_counts": {
+        "keep": 1830,
+        "repair": 84
+      },
+      "checkpoint_selection_metric": "mean validation Macro F1",
+      "argmax_repair_precision_percent": 31.28,
+      "argmax_repair_precision_fraction": "71/227",
+      "argmax_repair_recall_percent": 84.52,
+      "argmax_repair_recall_fraction": "71/84"
+    }
+  },
+  "evaluation": {
+    "final_answer_metrics": [
+      "exact match",
+      "token F1"
+    ],
+    "metric_scale": "0-100",
+    "different_candidate_normalization": [
+      "lowercase",
+      "remove punctuation",
+      "remove English articles",
+      "normalize whitespace"
+    ],
+    "calendar_correctness": "match to the unique official date or year value",
+    "acceptance_rule_summary": "A non-empty candidate is adopted only when it resolves a type mismatch or insufficient-information answer and matches the expected type. The rule does not judge factual correctness.",
+    "policy_bootstrap": {
+      "resamples": 2000,
+      "unit": "question",
+      "confidence_level": 0.95,
+      "contrasts": [
+        {
+          "contrast": "Gate+rule minus KEEP",
+          "f1_delta_points": -0.06,
+          "f1_interval_points": [
+            -0.19,
+            0.06
+          ]
+        },
+        {
+          "contrast": "Gate+relaxed minus Gate+rule",
+          "f1_delta_points": -0.39,
+          "f1_interval_points": [
+            -0.61,
+            -0.17
+          ]
+        }
+      ]
+    }
+  },
+  "generator_comparison_follow_through": {
+    "questions": 96,
+    "max_new_tokens": 64,
+    "questions_per_dataset": {
+      "2WikiMultiHopQA": 48,
+      "HotpotQA": 48
+    },
+    "candidate_generation_calls_per_condition": 36,
+    "reretrieval_calls_per_condition": 5,
+    "different_candidates": {
+      "base_generator": 3,
+      "repair_generator": 6
+    },
+    "adopted_candidates": {
+      "base_generator": 0,
+      "repair_generator": 0
+    },
+    "identical_final_answer_strings": 96,
+    "final_qa_by_dataset": {
+      "2WikiMultiHopQA": {
+        "em": 52.08,
+        "f1": 52.78
+      },
+      "HotpotQA": {
+        "em": 45.83,
+        "f1": 54.86
+      }
+    },
+    "gate_training_overlap_questions": 1,
+    "result_after_excluding_overlap": "unchanged"
+  },
+  "tables": {
+    "table_1": {
+      "filename": "table_1_forced_actions.csv",
+      "title": "Forced action candidate generation and adoption",
+      "rows": [
+        {
+          "section": "replacement_eligible",
+          "transition": "same_as_original",
+          "n": 1345,
+          "same_docs_count": 1088,
+          "same_docs_adopted": 0,
+          "reretrieve_count": 925,
+          "reretrieve_adopted": 0
+        },
+        {
+          "section": "replacement_eligible",
+          "transition": "different_rejected",
+          "n": 1345,
+          "same_docs_count": 65,
+          "same_docs_adopted": 0,
+          "reretrieve_count": 119,
+          "reretrieve_adopted": 0
+        },
+        {
+          "section": "replacement_eligible",
+          "transition": "different_adopted",
+          "n": 1345,
+          "same_docs_count": 192,
+          "same_docs_adopted": 192,
+          "reretrieve_count": 301,
+          "reretrieve_adopted": 301
+        },
+        {
+          "section": "official_date_or_year",
+          "transition": "incorrect_to_correct",
+          "n": 1338,
+          "same_docs_count": 30,
+          "same_docs_adopted": 0,
+          "reretrieve_count": 37,
+          "reretrieve_adopted": 0
+        },
+        {
+          "section": "official_date_or_year",
+          "transition": "incorrect_to_incorrect",
+          "n": 1338,
+          "same_docs_count": 1308,
+          "same_docs_adopted": 1,
+          "reretrieve_count": 1301,
+          "reretrieve_adopted": 1
+        },
+        {
+          "section": "official_date_or_year",
+          "transition": "correct_to_incorrect",
+          "n": 3011,
+          "same_docs_count": 72,
+          "same_docs_adopted": 0,
+          "reretrieve_count": 136,
+          "reretrieve_adopted": 0
+        },
+        {
+          "section": "official_date_or_year",
+          "transition": "correct_to_correct",
+          "n": 3011,
+          "same_docs_count": 2939,
+          "same_docs_adopted": 0,
+          "reretrieve_count": 2875,
+          "reretrieve_adopted": 0
+        }
+      ]
+    },
+    "table_2": {
+      "filename": "table_2_policy_comparison.csv",
+      "title": "End-to-end policy comparison",
+      "rows": [
+        {
+          "policy": "KEEP",
+          "replacements": 0,
+          "em": 49.05,
+          "f1": 54.33
+        },
+        {
+          "policy": "Gate+rule",
+          "replacements": 94,
+          "em": 48.98,
+          "f1": 54.27
+        },
+        {
+          "policy": "Gate+relaxed",
+          "replacements": 581,
+          "em": 48.58,
+          "f1": 53.88
+        }
+      ]
+    },
+    "table_3": {
+      "filename": "table_3_generator_comparison.csv",
+      "title": "Constructed-input generator comparison",
+      "rows": [
+        {
+          "metric": "repair_reference_recovery",
+          "base_count": 68,
+          "base_percent": 70.83,
+          "repair_count": 87,
+          "repair_percent": 90.63,
+          "n": 96
+        },
+        {
+          "metric": "preserve_original_answer",
+          "base_count": 79,
+          "base_percent": 82.29,
+          "repair_count": 96,
+          "repair_percent": 100.0,
+          "n": 96
+        },
+        {
+          "metric": "target_evidence_removed_preserve_original",
+          "base_count": 84,
+          "base_percent": 87.5,
+          "repair_count": 95,
+          "repair_percent": 98.96,
+          "n": 96
+        }
+      ]
+    },
+    "table_4": {
+      "filename": "table_4_evidence_control.csv",
+      "title": "Official-evidence document control",
+      "rows": [
+        {
+          "document_condition": "retrieved_documents",
+          "same_docs_count": 15,
+          "same_docs_percent": 3.48,
+          "reretrieve_count": 11,
+          "reretrieve_percent": 2.55,
+          "n": 431
+        },
+        {
+          "document_condition": "first_document_replaced_with_official_evidence",
+          "same_docs_count": 416,
+          "same_docs_percent": 96.52,
+          "reretrieve_count": 418,
+          "reretrieve_percent": 96.98,
+          "n": 431
+        }
+      ]
+    }
+  },
+  "answer_intervention": {
+    "filename": "answer_intervention.csv",
+    "scope": {
+      "initial_questions": 4000,
+      "calendar_states": 1394,
+      "unique_questions": 799,
+      "action_document_conditions": 2788,
+      "original_incorrect_states": 424,
+      "original_incorrect_questions": 350
+    },
+    "rows": [
+      {
+        "cohort": "all",
+        "action": "SAME_DOCS",
+        "condition": "stored_candidate",
+        "f1_delta_points": -0.3105,
+        "em_delta_points": -0.3587,
+        "n_states": 1394,
+        "n_questions": 799,
+        "f1_improved": 8,
+        "f1_unchanged": 1373,
+        "f1_worsened": 13,
+        "f1_bootstrap_low": -0.9188053362048337,
+        "f1_bootstrap_high": 0.2568175091884938
+      },
+      {
+        "cohort": "all",
+        "action": "SAME_DOCS",
+        "condition": "official_value",
+        "f1_delta_points": 4.7681,
+        "em_delta_points": 4.6628,
+        "n_states": 1394,
+        "n_questions": 799,
+        "f1_improved": 83,
+        "f1_unchanged": 1294,
+        "f1_worsened": 17,
+        "f1_bootstrap_low": 3.4249276410998553,
+        "f1_bootstrap_high": 6.16848924467425
+      },
+      {
+        "cohort": "original_incorrect",
+        "action": "SAME_DOCS",
+        "condition": "stored_candidate",
+        "f1_delta_points": -0.5492,
+        "em_delta_points": -0.7075,
+        "n_states": 424,
+        "n_questions": 350,
+        "f1_improved": 8,
+        "f1_unchanged": 405,
+        "f1_worsened": 11,
+        "f1_bootstrap_low": -2.4592359232849765,
+        "f1_bootstrap_high": 1.3111118746564037
+      },
+      {
+        "cohort": "original_incorrect",
+        "action": "SAME_DOCS",
+        "condition": "official_value",
+        "f1_delta_points": 15.6761,
+        "em_delta_points": 15.3302,
+        "n_states": 424,
+        "n_questions": 350,
+        "f1_improved": 83,
+        "f1_unchanged": 324,
+        "f1_worsened": 17,
+        "f1_bootstrap_low": 11.189285430094692,
+        "f1_bootstrap_high": 20.07231799692973
+      },
+      {
+        "cohort": "correction_candidate",
+        "action": "SAME_DOCS",
+        "condition": "stored_candidate",
+        "f1_delta_points": 26.6667,
+        "em_delta_points": 26.6667,
+        "n_states": 15,
+        "n_questions": 15,
+        "f1_improved": 5,
+        "f1_unchanged": 9,
+        "f1_worsened": 1,
+        "f1_bootstrap_low": 0.0,
+        "f1_bootstrap_high": 53.333333333333336
+      },
+      {
+        "cohort": "correction_candidate",
+        "action": "SAME_DOCS",
+        "condition": "official_value",
+        "f1_delta_points": 26.6667,
+        "em_delta_points": 26.6667,
+        "n_states": 15,
+        "n_questions": 15,
+        "f1_improved": 5,
+        "f1_unchanged": 9,
+        "f1_worsened": 1,
+        "f1_bootstrap_low": 0.0,
+        "f1_bootstrap_high": 53.333333333333336
+      },
+      {
+        "cohort": "damage_candidate",
+        "action": "SAME_DOCS",
+        "condition": "stored_candidate",
+        "f1_delta_points": -9.5238,
+        "em_delta_points": -9.5238,
+        "n_states": 21,
+        "n_questions": 21,
+        "f1_improved": 0,
+        "f1_unchanged": 19,
+        "f1_worsened": 2,
+        "f1_bootstrap_low": -23.809523809523807,
+        "f1_bootstrap_high": 0.0
+      },
+      {
+        "cohort": "damage_candidate",
+        "action": "SAME_DOCS",
+        "condition": "official_value",
+        "f1_delta_points": 0.0,
+        "em_delta_points": 0.0,
+        "n_states": 21,
+        "n_questions": 21,
+        "f1_improved": 0,
+        "f1_unchanged": 21,
+        "f1_worsened": 0,
+        "f1_bootstrap_low": 0.0,
+        "f1_bootstrap_high": 0.0
+      },
+      {
+        "cohort": "all",
+        "action": "RERETRIEVE",
+        "condition": "stored_candidate",
+        "f1_delta_points": -0.825,
+        "em_delta_points": -1.0043,
+        "n_states": 1394,
+        "n_questions": 799,
+        "f1_improved": 11,
+        "f1_unchanged": 1359,
+        "f1_worsened": 24,
+        "f1_bootstrap_low": -1.634909210293709,
+        "f1_bootstrap_high": -0.05888690702903622
+      },
+      {
+        "cohort": "all",
+        "action": "RERETRIEVE",
+        "condition": "official_value",
+        "f1_delta_points": 4.7896,
+        "em_delta_points": 4.6628,
+        "n_states": 1394,
+        "n_questions": 799,
+        "f1_improved": 81,
+        "f1_unchanged": 1298,
+        "f1_worsened": 15,
+        "f1_bootstrap_low": 3.4700867585415507,
+        "f1_bootstrap_high": 6.121457762705967
+      },
+      {
+        "cohort": "original_incorrect",
+        "action": "RERETRIEVE",
+        "condition": "stored_candidate",
+        "f1_delta_points": -0.7469,
+        "em_delta_points": -0.9434,
+        "n_states": 424,
+        "n_questions": 350,
+        "f1_improved": 9,
+        "f1_unchanged": 403,
+        "f1_worsened": 12,
+        "f1_bootstrap_low": -2.837024425001657,
+        "f1_bootstrap_high": 1.2911557580778785
+      },
+      {
+        "cohort": "original_incorrect",
+        "action": "RERETRIEVE",
+        "condition": "official_value",
+        "f1_delta_points": 15.7469,
+        "em_delta_points": 15.3302,
+        "n_states": 424,
+        "n_questions": 350,
+        "f1_improved": 81,
+        "f1_unchanged": 328,
+        "f1_worsened": 15,
+        "f1_bootstrap_low": 11.486143788743139,
+        "f1_bootstrap_high": 20.14591478178704
+      },
+      {
+        "cohort": "correction_candidate",
+        "action": "RERETRIEVE",
+        "condition": "stored_candidate",
+        "f1_delta_points": 23.0769,
+        "em_delta_points": 23.0769,
+        "n_states": 13,
+        "n_questions": 13,
+        "f1_improved": 4,
+        "f1_unchanged": 8,
+        "f1_worsened": 1,
+        "f1_bootstrap_low": -7.6923076923076925,
+        "f1_bootstrap_high": 53.84615384615385
+      },
+      {
+        "cohort": "correction_candidate",
+        "action": "RERETRIEVE",
+        "condition": "official_value",
+        "f1_delta_points": 23.0769,
+        "em_delta_points": 23.0769,
+        "n_states": 13,
+        "n_questions": 13,
+        "f1_improved": 4,
+        "f1_unchanged": 8,
+        "f1_worsened": 1,
+        "f1_bootstrap_low": -7.6923076923076925,
+        "f1_bootstrap_high": 53.84615384615385
+      },
+      {
+        "cohort": "damage_candidate",
+        "action": "RERETRIEVE",
+        "condition": "stored_candidate",
+        "f1_delta_points": -17.0068,
+        "em_delta_points": -20.4082,
+        "n_states": 49,
+        "n_questions": 49,
+        "f1_improved": 2,
+        "f1_unchanged": 35,
+        "f1_worsened": 12,
+        "f1_bootstrap_low": -29.931972789115648,
+        "f1_bootstrap_high": -4.744897959183767
+      },
+      {
+        "cohort": "damage_candidate",
+        "action": "RERETRIEVE",
+        "condition": "official_value",
+        "f1_delta_points": 0.0,
+        "em_delta_points": 0.0,
+        "n_states": 49,
+        "n_questions": 49,
+        "f1_improved": 0,
+        "f1_unchanged": 49,
+        "f1_worsened": 0,
+        "f1_bootstrap_low": 0.0,
+        "f1_bootstrap_high": 0.0
+      }
+    ]
+  },
+  "limitations": [
+    "The main evaluation uses a development split observed during development, not a pristine hidden test set.",
+    "The date/year analysis covers only states with an unambiguous official calendar value and does not establish factual accuracy for other answer types.",
+    "The official-value and official-evidence conditions use answer information and are diagnostic controls, not deployable repair systems.",
+    "State- and action-level records are clustered and must not be treated as independent samples.",
+    "The constructed generator comparison is an auxiliary analysis on training-split examples and is not a generalization test."
+  ]
+}

@@ -1,0 +1,8 @@
+section,transition,n,same_docs_count,same_docs_adopted,reretrieve_count,reretrieve_adopted
+replacement_eligible,same_as_original,1345,1088,0,925,0
+replacement_eligible,different_rejected,1345,65,0,119,0
+replacement_eligible,different_adopted,1345,192,192,301,301
+official_date_or_year,incorrect_to_correct,1338,30,0,37,0
+official_date_or_year,incorrect_to_incorrect,1338,1308,1,1301,1
+official_date_or_year,correct_to_incorrect,3011,72,0,136,0
+official_date_or_year,correct_to_correct,3011,2939,0,2875,0

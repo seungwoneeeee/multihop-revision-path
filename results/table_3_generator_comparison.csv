@@ -1,0 +1,4 @@
+metric,base_count,base_percent,repair_count,repair_percent,n
+repair_reference_recovery,68,70.83,87,90.63,96
+preserve_original_answer,79,82.29,96,100.0,96
+target_evidence_removed_preserve_original,84,87.5,95,98.96,96

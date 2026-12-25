@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its released aggregate records, please cite this repository."
+title: "A Stage-wise Analysis of Intermediate Answer Revision in Multi-Hop Question Answering"
+type: software
+authors:
+  - family-names: Jung
+    given-names: Seungwon
+license: Apache-2.0
+keywords:
+  - multi-hop question answering
+  - retrieval-augmented generation
+  - intermediate answer revision
+  - error analysis
+abstract: >-
+  Portable analysis code and aggregate records for a stage-wise study of
+  candidate generation, rule-based adoption, and downstream effects in
+  intermediate-answer revision for multi-hop question answering. The associated
+  study was submitted to KSC 2026; no acceptance or publication claim is made.
