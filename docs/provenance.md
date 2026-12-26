@@ -2,14 +2,11 @@
 
 ## Research lineage
 
-This release corresponds to the KSC 2026 submission titled:
+This release corresponds to the paper published and presented at KSC 2026:
 
 - Korean: **다중 홉 질문응답에서 중간 답변 수정 과정의 단계별 분석**
 - English: **A Stage-wise Analysis of Intermediate Answer Revision in
   Multi-Hop Question Answering**
-
-The submission status is stated only as provenance. This repository makes no
-claim that the paper has been accepted or published.
 
 The evaluated system separates an Answer Gate's action selection from candidate
 generation and rule-based candidate adoption. The Gate uses a DistilBERT
@@ -59,14 +56,14 @@ are listed in `THIRD_PARTY_NOTICES.md`.
 
 - Portable analysis functions for canonicalization, official relation/date
   matching, candidate acceptance, and aggregate consistency checks.
-- A path-independent aggregate record for the four submitted tables and the
+- A path-independent aggregate record for the four reported tables and the
   answer-intervention analysis.
 - Deterministic CSV table generation and unit tests.
 - Documentation of the experiment boundary and known interpretive limits.
 
 The aggregate configuration is the authoritative public record in this
 repository. It was curated from final experiment reports and checked against the
-submitted table values. It contains counts and summary metrics, not benchmark
+paper-reported table values. It contains counts and summary metrics, not benchmark
 questions, retrieved passages, gold answers, or model outputs.
 
 ## Source-script fingerprint record
@@ -105,13 +102,13 @@ The following items remain outside Git history:
 - Llama, Qwen, DistilBERT, Cross-encoder, Gate, and LoRA weights or checkpoints;
 - experiment logs, temporary outputs, source archives, and machine-specific
   manifests;
-- the submission manuscript and files containing author or template metadata;
+- the paper manuscript and files containing author or template metadata;
 - VLM work, error-aware follow-up experiments, and other ongoing research that
   is outside this paper's scope.
 
 This boundary keeps the release small, avoids redistributing third-party data
 or weights, and prevents unrelated active experiments from being folded into
-the KSC submission record.
+the KSC paper record.
 
 ## Reproduction claim
 

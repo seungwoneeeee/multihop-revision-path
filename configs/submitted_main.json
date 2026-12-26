@@ -2,7 +2,7 @@
   "artifact": {
     "title_ko": "다중 홉 질문응답에서 중간 답변 수정 과정의 단계별 분석",
     "title_en": "A Stage-wise Analysis of Intermediate Answer Revision in Multi-Hop Question Answering",
-    "scope": "KSC 2026 제출 원고에 보고된 비식별 집계 결과",
+    "scope": "KSC 2026 게재·발표 논문에 보고된 비식별 집계 결과",
     "canonical_source": true,
     "raw_examples_included": false
   },

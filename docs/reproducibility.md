@@ -95,7 +95,7 @@ breaking, and hardware kernels can change generated text or retrieval order.
 The response and retrieval caches used to control unrelated drift in the
 original comparisons are not released because they contain benchmark and model
 output material. For these reasons, the committed aggregate record—not an
-independently reconstructed execution—is the reference for the submitted
+independently reconstructed execution—is the reference for the paper's
 numerical tables.
 
 ## Evaluation limits
